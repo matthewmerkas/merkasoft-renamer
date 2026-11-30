@@ -412,9 +412,8 @@ Window {
                             SpinBox {
                                 from: 1
                                 to: 9999
-                                value: 1
                                 editable: true
-                                onValueChanged: fileModel.setStartNumber(value)
+                                onValueChanged: fileModel.setStartNumber("date", value)
                                 textFromValue: function(value, locale) { return value.toString() }
                             }
 
@@ -446,9 +445,8 @@ Window {
                             SpinBox {
                                 from: 1
                                 to: 9999
-                                value: 1
                                 editable: true
-                                onValueChanged: fileModel.setStartNumber(value)
+                                onValueChanged: fileModel.setStartNumber("sequential", value)
                                 textFromValue: function(value, locale) { return value.toString() }
                             }
 
@@ -478,11 +476,12 @@ Window {
                             spacing: 6
 
                             SpinBox {
+                                id: replaceSpinBox
                                 from: 1
                                 to: 9999
-                                value: 1000
                                 editable: true
-                                onValueChanged: fileModel.setStartNumber(value)
+                                Component.onCompleted: value = 1000
+                                onValueChanged: fileModel.setStartNumber("replace", value)
                                 textFromValue: function(value, locale) { return value.toString() }
                             }
 

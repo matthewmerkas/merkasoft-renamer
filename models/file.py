@@ -63,7 +63,11 @@ class FileModel(QObject):
         self._current_strategy = self._strategies[0]["id"]
 
         self._utc_offset_str = "+10:00"
-        self._start_num = 1
+        self._strategy_start_nums = {
+            "replace": 1000,
+            "date": 1,
+            "sequential": 1,
+        }
         self._jpeg_quality = 90
 
         self._search_pattern = " \\d{4} \\d{2}$"
@@ -128,11 +132,12 @@ class FileModel(QObject):
             self.previewFilesChanged.emit()
             return
 
+        key = "replace" if self._current_strategy.startswith("replace") else self._current_strategy
         previews = generate_previews(
             strategy_key=self._current_strategy,
             files=files,
             utc_offset_str=self._utc_offset_str,
-            start_num=self._start_num,
+            start_num=self._strategy_start_nums.get(key, 1000),
             search_pattern=self._search_pattern,
             replace_pattern=self._replace_pattern,
             use_regex=self._use_regex
@@ -150,12 +155,13 @@ class FileModel(QObject):
     @Slot(list)
     @Slot(str)
     def addFiles(self, urls):
+        key = "replace" if self._current_strategy.startswith("replace") else self._current_strategy
         worker = AddFilesWorker(
             raw_input=urls,
             existing_paths=self._raw_input_paths,
             strategy_key=self._current_strategy,
             utc_offset_str=self._utc_offset_str,
-            start_num=self._start_num,
+            start_num=self._strategy_start_nums.get(key, 1000),
             search_pattern=self._search_pattern,
             replace_pattern=self._replace_pattern,
             use_regex=self._use_regex,
@@ -245,9 +251,10 @@ class FileModel(QObject):
         self._update_previews()
         self.resetProgress()
 
-    @Slot(int)
-    def setStartNumber(self, val):
-        self._start_num = val
+    @Slot(str, int)
+    def setStartNumber(self, strategy_key, val):
+        key = "replace" if strategy_key.startswith("replace") else strategy_key
+        self._strategy_start_nums[key] = val
         self._update_previews()
         self.resetProgress()
 
@@ -341,11 +348,12 @@ class FileModel(QObject):
         self.progressValueChanged.emit()
         self.statusMessageChanged.emit()
 
+        key = "replace" if self._current_strategy.startswith("replace") else self._current_strategy
         self._worker_thread = RenameWorker(
             files=list(files),
             strategy_key=self._current_strategy,
             utc_offset_str=self._utc_offset_str,
-            start_num=self._start_num,
+            start_num=self._strategy_start_nums.get(key, 1000),
             jpeg_quality=self._jpeg_quality,
             search_pattern=self._search_pattern,
             replace_pattern=self._replace_pattern,
