@@ -84,7 +84,7 @@ class RegexProcessor(BaseProcessor):
                     if strategy_key == "replace_underscore":
                         suffix = f"_{counter:0{current_pad}d}"
                     else:
-                        suffix = f"{counter:0{max(3, current_pad)}d} 01"
+                        suffix = f" {counter:0{max(3, current_pad)}d} 01"
 
                     candidate = f"{stem}{suffix}{ext}"
                     cand_abs = os.path.abspath(os.path.join(dirname, candidate))

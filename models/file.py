@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 
 from PySide6.QtCore import (
     QObject,
@@ -70,8 +71,8 @@ class FileModel(QObject):
         }
         self._jpeg_quality = 90
 
-        self._search_pattern = " \\d{4} \\d{2}$"
-        self._replace_pattern = " "
+        self._search_pattern = "^.*$"
+        self._replace_pattern = datetime.now().strftime("%Y")
         self._use_regex = True
 
         self._is_processing = False
